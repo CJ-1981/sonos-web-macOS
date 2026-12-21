@@ -4,13 +4,13 @@ import SwiftUI
 import WebKit
 
 @main
-struct SonosBarApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-
-    var body: some Scene {
-        Settings {
-            EmptyView()
-        }
+enum SonosBarMain {
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
     }
 }
 
@@ -81,6 +81,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func setupContextMenu() {
         contextMenu = NSMenu()
         contextMenu.delegate = self
+
+        let headerItem = NSMenuItem(
+            title: "SonosBar v\(Updater.shared.currentVersion)",
+            action: nil,
+            keyEquivalent: ""
+        )
+        headerItem.isEnabled = false
+        contextMenu.addItem(headerItem)
+
+        contextMenu.addItem(.separator())
 
         startAtLoginItem = NSMenuItem(
             title: "Start at Login",
