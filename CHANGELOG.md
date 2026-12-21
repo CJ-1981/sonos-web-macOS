@@ -5,6 +5,15 @@ All notable changes to SonosBar will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-21
+
+### Added
+- **Check for Updates & Auto-Install** via GitHub Releases (`Sources/SonosBar/Updater.swift`):
+  - Quietly checks `CJ-1981/sonos-web-macOS` latest release on launch (prompts only if a newer version is available).
+  - Manual **Check for Updates…** item in the right-click menu.
+  - One-click **Install & Restart** downloads the `.zip` asset, extracts via `ditto`, replaces `SonosBar.app`, and relaunches.
+- GitHub Actions release workflow (`.github/workflows/release.yml`) to build and attach `SonosBar-vX.Y.Z.zip` automatically on pushed `v*` tags.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

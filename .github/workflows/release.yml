@@ -1,0 +1,34 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build SonosBar.app
+        run: ./build.sh
+
+      - name: Archive SonosBar.app
+        run: |
+          VERSION="${GITHUB_REF_NAME:-dev}"
+          ditto -c -k --keepParent SonosBar.app "SonosBar-${VERSION}.zip"
+          echo "ASSET_NAME=SonosBar-${VERSION}.zip" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ASSET_NAME }}
+          generate_release_notes: true

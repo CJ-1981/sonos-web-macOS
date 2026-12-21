@@ -52,6 +52,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             name: .toggleSonosSize,
             object: nil
         )
+
+        Updater.shared.checkForUpdates(userInitiated: false)
     }
 
     private func setupPopover() {
@@ -105,6 +107,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         )
         reloadItem.target = self
         contextMenu.addItem(reloadItem)
+
+        let updateItem = NSMenuItem(
+            title: "Check for Updates…",
+            action: #selector(checkForUpdates),
+            keyEquivalent: ""
+        )
+        updateItem.target = self
+        contextMenu.addItem(updateItem)
 
         contextMenu.addItem(.separator())
 
@@ -188,6 +198,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func reloadSonos() {
         NotificationCenter.default.post(name: .reloadSonos, object: nil)
+    }
+
+    @objc private func checkForUpdates() {
+        Updater.shared.checkForUpdates(userInitiated: true)
     }
 
     @objc private func quitApp() {

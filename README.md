@@ -14,6 +14,7 @@ A minimal native macOS menu bar app that wraps [`https://play.sonos.com`](https:
   - **Start at Login** — toggles macOS Login Items via `SMAppService.mainApp`.
   - **Wide View** — mirrors the toolbar size toggle.
   - **Reload** (`⌘R`)
+  - **Check for Updates…** — checks GitHub Releases for a newer version and offers one-click **Install & Restart**.
   - **Quit SonosBar** (`⌘Q`)
 
 ## Requirements
