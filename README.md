@@ -21,6 +21,7 @@ A minimal native macOS menu bar app that wraps [`https://play.sonos.com`](https:
   - **Wide View** — mirrors the toolbar size toggle.
   - **Reload** (`⌘R`)
   - **Check for Updates…** — checks GitHub Releases for a newer version and offers one-click **Install & Restart**.
+  - **Open on GitHub** — opens the repository page in your default browser.
   - **Quit SonosBar** (`⌘Q`)
 
 ## Requirements

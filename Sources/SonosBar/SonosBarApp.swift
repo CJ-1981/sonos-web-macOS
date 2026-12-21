@@ -116,6 +116,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateItem.target = self
         contextMenu.addItem(updateItem)
 
+        let githubItem = NSMenuItem(
+            title: "Open on GitHub",
+            action: #selector(openGitHub),
+            keyEquivalent: ""
+        )
+        githubItem.target = self
+        contextMenu.addItem(githubItem)
+
         contextMenu.addItem(.separator())
 
         let quitItem = NSMenuItem(
@@ -202,6 +210,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func checkForUpdates() {
         Updater.shared.checkForUpdates(userInitiated: true)
+    }
+
+    @objc private func openGitHub() {
+        if let url = URL(string: "https://github.com/CJ-1981/sonos-web-macOS") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func quitApp() {
