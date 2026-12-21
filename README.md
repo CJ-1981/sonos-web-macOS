@@ -2,6 +2,12 @@
 
 A minimal native macOS menu bar app that wraps [`https://play.sonos.com`](https://play.sonos.com) inside a persistent `WKWebView` popover—built with Swift Package Manager and `codesign`, no full Xcode required.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/compact-view.jpg" alt="SonosBar Compact View" width="380" />
+</p>
+
 ## Features
 
 - **Menu Bar Agent (`LSUIElement`)** — lives in the macOS menu bar with no Dock icon.
