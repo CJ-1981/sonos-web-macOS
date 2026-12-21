@@ -1,4 +1,4 @@
-# SonosBar
+# <img src="Resources/AppIcon-1024.png" alt="SonosBar Icon" width="40" valign="middle" /> SonosBar
 
 A minimal native macOS menu bar app that wraps [`https://play.sonos.com`](https://play.sonos.com) inside a persistent `WKWebView` popover—built with Swift Package Manager and `codesign`, no full Xcode required.
 
