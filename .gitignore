@@ -1,0 +1,13 @@
+# Swift Package Manager build artifacts
+.build/
+.swiftpm/
+
+# Built app bundle
+SonosBar.app/
+
+# macOS metadata
+.DS_Store
+
+# Xcode user data
+*.xcuserdata
+xcuserdata/
