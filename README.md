@@ -6,6 +6,8 @@ A minimal native macOS menu bar app that wraps [`https://play.sonos.com`](https:
 
 <p align="center">
   <img src="docs/screenshots/compact-view.jpg" alt="SonosBar Compact View" width="380" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/menu.png" alt="SonosBar Right-Click Menu" width="220" />
 </p>
 
 ## Features
