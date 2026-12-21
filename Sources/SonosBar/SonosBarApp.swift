@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var contextMenu: NSMenu!
     private var startAtLoginItem: NSMenuItem!
     private var wideModeItem: NSMenuItem!
+    private var updateItem: NSMenuItem!
 
     private let wideModeKey = "isWideMode"
 
@@ -118,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         reloadItem.target = self
         contextMenu.addItem(reloadItem)
 
-        let updateItem = NSMenuItem(
+        updateItem = NSMenuItem(
             title: "Check for Updates…",
             action: #selector(checkForUpdates),
             keyEquivalent: ""
@@ -148,6 +149,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         startAtLoginItem.state = (SMAppService.mainApp.status == .enabled) ? .on : .off
         wideModeItem.state = isWideMode ? .on : .off
+        if Updater.shared.isChecking {
+            updateItem.title = "Checking for Updates…"
+            updateItem.isEnabled = false
+        } else {
+            updateItem.title = "Check for Updates…"
+            updateItem.isEnabled = true
+        }
     }
 
     @objc private func statusItemClicked(_ sender: NSStatusBarButton) {

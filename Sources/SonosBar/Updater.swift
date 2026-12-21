@@ -6,7 +6,8 @@ final class Updater {
 
     private let repoOwner = "CJ-1981"
     private let repoName = "sonos-web-macOS"
-    private var isChecking = false
+    private(set) var isChecking = false
+    private var progressPanel: UpdateProgressPanel?
 
     private var latestReleaseURL: URL {
         URL(string: "https://api.github.com/repos/\(repoOwner)/\(repoName)/releases/latest")!
@@ -20,6 +21,12 @@ final class Updater {
         guard !isChecking else { return }
         isChecking = true
 
+        if userInitiated {
+            Task { @MainActor in
+                self.showProgress(title: "Checking for Updates…", detail: "Contacting GitHub…")
+            }
+        }
+
         Task {
             defer {
                 Task { @MainActor in
@@ -32,6 +39,9 @@ final class Updater {
                 let latestVersion = release.tagName.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
 
                 await MainActor.run {
+                    if userInitiated {
+                        self.hideProgress()
+                    }
                     if Self.isVersion(latestVersion, newerThan: self.currentVersion) {
                         self.presentUpdateAvailableAlert(release: release, latestVersion: latestVersion)
                     } else if userInitiated {
@@ -44,6 +54,7 @@ final class Updater {
             } catch {
                 if userInitiated {
                     await MainActor.run {
+                        self.hideProgress()
                         self.presentInfoAlert(
                             title: "Could not check for updates",
                             message: error.localizedDescription,
@@ -134,6 +145,10 @@ final class Updater {
         }
 
         Task {
+            await MainActor.run {
+                self.showProgress(title: "Updating SonosBar…", detail: "Downloading \(asset.name)…")
+            }
+
             do {
                 let tempDir = FileManager.default.temporaryDirectory
                     .appendingPathComponent("SonosBarUpdate-\(UUID().uuidString)", isDirectory: true)
@@ -142,6 +157,10 @@ final class Updater {
                 let (downloadedFile, response) = try await URLSession.shared.download(from: downloadURL)
                 guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                     throw UpdaterError.downloadFailed
+                }
+
+                await MainActor.run {
+                    self.showProgress(title: "Updating SonosBar…", detail: "Installing and restarting…")
                 }
 
                 let zipURL = tempDir.appendingPathComponent(asset.name)
@@ -184,6 +203,7 @@ final class Updater {
                 }
             } catch {
                 await MainActor.run {
+                    self.hideProgress()
                     self.presentInfoAlert(
                         title: "Update failed",
                         message: "\(error.localizedDescription)\n\nYou can also download the release manually from GitHub.",
@@ -192,6 +212,26 @@ final class Updater {
                 }
             }
         }
+    }
+
+    @MainActor
+    private func showProgress(title: String, detail: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        if let panel = progressPanel {
+            panel.update(title: title, detail: detail)
+            panel.makeKeyAndOrderFront(nil)
+        } else {
+            let panel = UpdateProgressPanel(title: title, detail: detail)
+            progressPanel = panel
+            panel.center()
+            panel.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    @MainActor
+    private func hideProgress() {
+        progressPanel?.orderOut(nil)
+        progressPanel = nil
     }
 
     @MainActor
@@ -245,6 +285,65 @@ final class Updater {
             }
         }
         return false
+    }
+}
+
+private final class UpdateProgressPanel: NSPanel {
+    private let titleLabel = NSTextField(labelWithString: "")
+    private let detailLabel = NSTextField(labelWithString: "")
+    private let spinner = NSProgressIndicator()
+
+    init(title: String, detail: String) {
+        super.init(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 96),
+            styleMask: [.titled, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        self.title = "SonosBar"
+        self.level = .floating
+        self.isReleasedWhenClosed = false
+        self.hidesOnDeactivate = false
+
+        spinner.style = .spinning
+        spinner.controlSize = .regular
+        spinner.startAnimation(nil)
+
+        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleLabel.lineBreakMode = .byTruncatingTail
+
+        detailLabel.font = .systemFont(ofSize: 11)
+        detailLabel.textColor = .secondaryLabelColor
+        detailLabel.lineBreakMode = .byTruncatingMiddle
+
+        let textStack = NSStackView(views: [titleLabel, detailLabel])
+        textStack.orientation = .vertical
+        textStack.alignment = .leading
+        textStack.spacing = 4
+
+        let row = NSStackView(views: [spinner, textStack])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 12
+        row.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+        row.translatesAutoresizingMaskIntoConstraints = false
+
+        let container = NSView()
+        container.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            row.topAnchor.constraint(equalTo: container.topAnchor),
+            row.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        ])
+
+        self.contentView = container
+        update(title: title, detail: detail)
+    }
+
+    func update(title: String, detail: String) {
+        titleLabel.stringValue = title
+        detailLabel.stringValue = detail
     }
 }
 
